@@ -92,6 +92,11 @@ jobs:
             exit 1
           }
           test "$(sha256sum artifacts/HeyMateSetup.exe | cut -d ' ' -f 1)" = "$(tr -d '\r\n' < artifacts/HeyMateSetup.exe.sha256 | tr A-F a-f)"
+          # Publishing through gh can create the tag and trigger this workflow.
+          if gh release view "v$version" --json url --jq .url; then
+            echo "Release already exists; keeping its original verified assets."
+            exit 0
+          fi
           gh release create "v$version" --target "$GITHUB_SHA" --draft --prerelease \
             --title "HeyMate $version · Windows x64 preview" --notes-file "docs/releases/$version.md" \
             artifacts/HeyMateSetup.exe artifacts/HeyMateSetup.exe.sha256

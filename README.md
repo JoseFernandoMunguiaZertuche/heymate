@@ -4,7 +4,7 @@ Talk to a local assistant, read text from the window you're working in, and revi
 
 **Windows 10/11 x64 · 0.4.0 development preview**
 
-[Release notes](docs/releases/0.4.0.md) · [Commands](docs/guide.md#windows-desktop-controls) · [Build from source](docs/guide.md#building-the-windows-preview) · [GitHub releases](https://github.com/local-llm-net/heymate/releases)
+[Download the Windows preview](https://github.com/local-llm-net/heymate/releases/tag/v0.4.0) · [Commands](docs/guide.md#windows-desktop-controls) · [Build from source](docs/guide.md#building-the-windows-preview) · [Launch discussion](https://github.com/orgs/local-llm-net/discussions/16)
 
 <img src="docs/images/welcome.png" width="390" alt="HeyMate conversation panel with Talk, Image and Clipboard controls"> <img src="docs/images/approval.png" width="390" alt="Reviewing the steps to save a new note and open it in Notepad">
 
@@ -40,6 +40,8 @@ Experimental [AppKit and GTK4 companions](docs/guide.md#native-macos-and-linux-c
 The separate [Tauri clipboard app](docs/guide.md#cross-platform-clipboard-app) supports Windows, macOS and Linux and has its own cloud settings.
 
 ## Contribute
+
+See the [organization roadmap](https://github.com/orgs/local-llm-net/projects/1) for priorities and task sizes, or [pick a contribution path](https://github.com/orgs/local-llm-net/discussions/9).
 
 Try a [good first issue](https://github.com/local-llm-net/heymate/issues?q=is%3Aopen+label%3A%22good+first+issue%22), pick a [scoped engineering task](https://github.com/local-llm-net/heymate/issues?q=is%3Aopen+label%3Aagent-ready), or [report a hardware test](https://github.com/local-llm-net/heymate/issues/new?template=test_report.yml). Comment to claim a task and follow the [local-llm.net contribution guide](https://github.com/local-llm-net/.github/blob/main/CONTRIBUTING.md).
 
