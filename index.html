@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HeyMate - Intelligent Clipboard</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <!-- Update Notification Banner -->
+    <div id="update-banner" class="update-banner hidden">
+      <div class="update-content">
+        <span class="update-icon">🔄</span>
+        <span class="update-text">A new version of HeyMate is available!</span>
+        <button id="update-btn" class="update-action">Update Now</button>
+        <button id="dismiss-update" class="update-dismiss">×</button>
+      </div>
+    </div>
+
+    <div class="app-container">
+      <!-- Enhanced Header with Status -->
+      <header class="header">
+        <div class="header-left">
+          <h1 class="brand">
+            <span class="brand-icon">📋</span>
+            HeyMate
+            <span class="brand-subtitle">Intelligent Clipboard</span>
+          </h1>
+          <div class="connection-status" id="connection-status">
+            <span class="status-indicator" id="status-indicator"></span>
+            <span class="status-text" id="status-text">Connected</span>
+          </div>
+        </div>
+
+        <div class="header-center">
+          <div class="clipboard-state" id="clipboard-state">
+            <div class="clipboard-preview" id="clipboard-preview">
+              <span class="clipboard-icon">📄</span>
+              <span class="clipboard-text">Ready to capture...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="user-info" id="user-info">
+            <span class="user-avatar">👤</span>
+            <span class="user-name" id="user-name">Guest</span>
+          </div>
+          <button id="ai-config-btn" class="header-btn secondary">
+            <span class="btn-icon">⚙️</span>
+            AI Config
+          </button>
+          <button id="login-btn" class="header-btn primary">
+            <span class="btn-icon">🔐</span>
+            <span id="login-text">Login</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Dashboard -->
+      <div class="main-dashboard">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+          <div class="nav-section">
+            <h3 class="nav-title">Quick Actions</h3>
+            <div class="nav-items" id="features-list">
+              <!-- Features will be populated by JavaScript based on OS -->
+            </div>
+          </div>
+
+          <div class="nav-section">
+            <h3 class="nav-title">Clipboard Tools</h3>
+            <div class="nav-items">
+              <button class="nav-item" onclick="triggerCopy()">
+                <span class="nav-icon">📋</span>
+                Force Copy
+              </button>
+              <button class="nav-item" onclick="triggerPaste()">
+                <span class="nav-icon">📝</span>
+                Smart Paste
+              </button>
+              <button class="nav-item" onclick="clearClipboard()">
+                <span class="nav-icon">🗑️</span>
+                Clear History
+              </button>
+            </div>
+          </div>
+
+          <div class="nav-section">
+            <h3 class="nav-title">AI Features</h3>
+            <div class="nav-items">
+              <button class="nav-item" onclick="analyzeCurrent()">
+                <span class="nav-icon">🔍</span>
+                Analyze Current
+              </button>
+              <button class="nav-item" onclick="generateSuggestion()">
+                <span class="nav-icon">💡</span>
+                Get Suggestion
+              </button>
+              <button class="nav-item" onclick="summarizeHistory()">
+                <span class="nav-icon">📊</span>
+                Summarize
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content-area">
+          <!-- Stats Overview -->
+          <section class="stats-overview">
+            <div class="stat-card primary">
+              <div class="stat-header">
+                <span class="stat-icon">📊</span>
+                <h3>Total Actions</h3>
+              </div>
+              <div class="stat-value" id="total-actions">0</div>
+              <div class="stat-change">+12% from yesterday</div>
+            </div>
+
+            <div class="stat-card success">
+              <div class="stat-header">
+                <span class="stat-icon">⚡</span>
+                <h3>Today</h3>
+              </div>
+              <div class="stat-value" id="actions-today">0</div>
+              <div class="stat-change">+5 this hour</div>
+            </div>
+
+            <div class="stat-card info">
+              <div class="stat-header">
+                <span class="stat-icon">📷</span>
+                <h3>Screenshots</h3>
+              </div>
+              <div class="stat-value" id="screenshots-today">0</div>
+              <div class="stat-change">3 with AI analysis</div>
+            </div>
+
+            <div class="stat-card warning">
+              <div class="stat-header">
+                <span class="stat-icon">🎯</span>
+                <h3>Efficiency</h3>
+              </div>
+              <div class="stat-value" id="productivity-score">85%</div>
+              <div class="stat-change">Above average</div>
+            </div>
+          </section>
+
+          <!-- Activity Timeline -->
+          <section class="activity-section">
+            <div class="section-header">
+              <h2>
+                <span class="section-icon">📋</span>
+                Recent Activity
+              </h2>
+              <div class="section-controls">
+                <select id="filter-select" class="filter-select">
+                  <option value="all">All Actions</option>
+                  <option value="copy">Copy Only</option>
+                  <option value="paste">Paste Only</option>
+                  <option value="long_paste">Long Paste</option>
+                </select>
+                <button id="refresh-btn" class="refresh-btn" title="Refresh">
+                  <span class="refresh-icon">🔄</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="activity-timeline" id="history-list">
+              <!-- Activity items will be populated here -->
+            </div>
+          </section>
+        </main>
+
+        <!-- Right Panel - AI Insights -->
+        <aside class="right-panel">
+          <!-- Current Clipboard Analysis -->
+          <div class="panel-section">
+            <h3 class="panel-title">
+              <span class="panel-icon">🧠</span>
+              AI Analysis
+            </h3>
+            <div class="analysis-content" id="ai-analysis">
+              <div class="analysis-placeholder">
+                <span class="placeholder-icon">💭</span>
+                <p>Copy something to see AI analysis</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart Suggestions -->
+          <div class="panel-section">
+            <h3 class="panel-title">
+              <span class="panel-icon">💡</span>
+              Smart Suggestions
+            </h3>
+            <div class="suggestions-list" id="suggestions-list">
+              <div class="suggestion-item">
+                <span class="suggestion-icon">📝</span>
+                <div class="suggestion-content">
+                  <p class="suggestion-text">Format as markdown</p>
+                  <button class="suggestion-btn">Apply</button>
+                </div>
+              </div>
+              <div class="suggestion-item">
+                <span class="suggestion-icon">🔗</span>
+                <div class="suggestion-content">
+                  <p class="suggestion-text">Extract URLs</p>
+                  <button class="suggestion-btn">Extract</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Usage Patterns -->
+          <div class="panel-section">
+            <h3 class="panel-title">
+              <span class="panel-icon">📈</span>
+              Usage Patterns
+            </h3>
+            <div class="patterns-list">
+              <div class="pattern-item">
+                <div class="pattern-info">
+                  <span class="pattern-time">10:30 AM</span>
+                  <span class="pattern-desc">Peak copy activity</span>
+                </div>
+                <div class="pattern-bar">
+                  <div class="pattern-fill" style="width: 85%"></div>
+                </div>
+              </div>
+              <div class="pattern-item">
+                <div class="pattern-info">
+                  <span class="pattern-time">2:15 PM</span>
+                  <span class="pattern-desc">AI analysis peak</span>
+                </div>
+                <div class="pattern-bar">
+                  <div class="pattern-fill" style="width: 65%"></div>
+                </div>
+              </div>
+              <div class="pattern-item">
+                <div class="pattern-info">
+                  <span class="pattern-time">4:45 PM</span>
+                  <span class="pattern-desc">Screenshot burst</span>
+                </div>
+                <div class="pattern-bar">
+                  <div class="pattern-fill" style="width: 45%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Enhanced Login Modal -->
+      <div id="login-modal" class="modal">
+        <div class="modal-content modern">
+          <div class="modal-header">
+            <h2>
+              <span class="modal-icon">🔐</span>
+              Welcome to HeyMate
+            </h2>
+            <button class="modal-close" id="login-close">&times;</button>
+          </div>
+          <div class="modal-body">
+            <form id="login-form">
+              <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required placeholder="Enter your username" autocomplete="username">
+              </div>
+              <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter your password" autocomplete="current-password">
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn primary full-width">
+                  <span class="btn-icon">🚀</span>
+                  Sign In
+                </button>
+              </div>
+            </form>
+            <div class="login-footer">
+              <p>New to HeyMate? Contact admin for access.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enhanced AI Configuration Modal -->
+      <div id="ai-config-modal" class="modal">
+        <div class="modal-content large">
+          <div class="modal-header">
+            <h2>
+              <span class="modal-icon">🤖</span>
+              AI Configuration
+            </h2>
+            <button class="modal-close" id="ai-close">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="config-tabs">
+              <button class="tab-btn active" onclick="switchTab('general')">General</button>
+              <button class="tab-btn" onclick="switchTab('advanced')">Advanced</button>
+              <button class="tab-btn" onclick="switchTab('providers')">Providers</button>
+            </div>
+
+            <form id="ai-config-form">
+              <div class="tab-content active" id="general-tab">
+                <div class="info-card">
+                  <div class="info-header">
+                    <span class="info-icon">ℹ️</span>
+                    <h4>Current Configuration</h4>
+                  </div>
+                  <div class="info-grid">
+                    <div class="info-item">
+                      <label>Provider</label>
+                      <span id="current-provider">Loading...</span>
+                    </div>
+                    <div class="info-item">
+                      <label>Model</label>
+                      <span id="current-model">Loading...</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="ai-api-key">
+                    <span class="label-icon">🔑</span>
+                    API Key
+                  </label>
+                  <input type="password" id="ai-api-key" name="api_key" placeholder="Enter your API key" required>
+                  <div class="field-help">Your API key is stored locally and encrypted.</div>
+                </div>
+              </div>
+
+              <div class="tab-content" id="advanced-tab">
+                <div class="form-group">
+                  <label for="ai-model">
+                    <span class="label-icon">🧠</span>
+                    Model Override
+                  </label>
+                  <input type="text" id="ai-model" name="model" placeholder="e.g., gpt-4, claude-3-opus">
+                  <div class="field-help">Leave empty to use the default model.</div>
+                </div>
+
+                <div class="form-group">
+                  <label for="ai-temperature">
+                    <span class="label-icon">🌡️</span>
+                    Temperature
+                  </label>
+                  <input type="range" id="ai-temperature" name="temperature" min="0" max="1" step="0.1" value="0.7">
+                  <div class="range-labels">
+                    <span>Focused (0.0)</span>
+                    <span>Balanced (0.7)</span>
+                    <span>Creative (1.0)</span>
+                  </div>
+                  <div class="field-help">Controls creativity vs. consistency in AI responses.</div>
+                </div>
+              </div>
+
+              <div class="tab-content" id="providers-tab">
+                <div class="provider-list">
+                  <div class="provider-item">
+                    <div class="provider-info">
+                      <h4>OpenAI GPT</h4>
+                      <p>Advanced language model with excellent reasoning</p>
+                    </div>
+                    <div class="provider-status enabled">Active</div>
+                  </div>
+                  <div class="provider-item">
+                    <div class="provider-info">
+                      <h4>Anthropic Claude</h4>
+                      <p>Helpful, harmless, and honest AI assistant</p>
+                    </div>
+                    <div class="provider-status disabled">Available</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <button type="button" id="test-connection-btn" class="btn secondary">
+                  <span class="btn-icon">🔍</span>
+                  Test Connection
+                </button>
+                <button type="submit" class="btn primary">
+                  <span class="btn-icon">💾</span>
+                  Save Configuration
+                </button>
+              </div>
+
+              <div id="connection-status" class="connection-feedback"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">Processing...</p>
+    </div>
+  </body>
+</html>

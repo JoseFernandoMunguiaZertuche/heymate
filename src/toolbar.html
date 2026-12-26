@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HeyMate Toolbar</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      background: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .toolbar-container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      width: 600px;
+      max-width: 90vw;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .input-container {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      padding: 12px;
+      outline: none;
+      color: #333;
+    }
+
+    button {
+      background: #007AFF;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #0062CC;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.1);
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="toolbar-container">
+    <div class="input-container">
+      <input type="text" id="commandInput" placeholder="What would you like to do?" autofocus />
+      <button id="sendButton">Send</button>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const input = document.getElementById("commandInput");
+      const sendButton = document.getElementById("sendButton");
+      const overlay = document.querySelector(".overlay");
+
+      function waitForTauriReady(callback) {
+        if (window.__TAURI__ && window.__TAURI__.event && window.__TAURI__.window) {
+            callback(window.__TAURI__);
+            console.log("TAURI ready");
+        } else {
+          console.log("TAURI not ready");
+          setTimeout(() => waitForTauriReady(callback), 50);
+        }
+      }
+
+      waitForTauriReady((TAURI) => {
+        const { invoke } = TAURI;
+        const { getCurrent } = TAURI.window.Window;
+        console.log(TAURI.window);
+        const currentWindow = getCurrent();
+
+        function sendCommand() {
+          const command = input.value.trim();
+          if (command) {
+            invoke("handle_command", { command });
+            input.value = "";
+            currentWindow.hide();
+          }
+        }
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            sendCommand();
+          } else if (e.key === "Escape") {
+            currentWindow.hide();
+          }
+        });
+
+        sendButton.addEventListener("click", sendCommand);
+        overlay.addEventListener("click", () => currentWindow.hide());
+
+        // Focus when window is shown
+        TAURI.event.listen("tauri://show", () => {
+          input.focus();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

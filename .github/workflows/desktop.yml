@@ -1,0 +1,97 @@
+name: HeyMate desktop checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Create a draft Windows prerelease from main
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  core:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo fmt --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - name: Build AppKit and GTK companions
+        if: runner.os != 'Windows'
+        run: sh apps/build-native.sh
+      - name: Launch GTK on an isolated display
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi gir1.2-gtk-4.0 xvfb xauth
+          xvfb-run -a /usr/bin/python3 apps/test-native-chat.py
+      - name: Verify AppKit chat through the bundled worker
+        if: runner.os == 'macOS'
+        run: python3 apps/test-native-chat.py
+      - name: Archive native preview
+        if: runner.os != 'Windows'
+        run: tar -czf native.tar.gz -C target HeyMate${{ runner.os == 'macOS' && '.app' || '-linux' }}
+      - uses: actions/upload-artifact@v4
+        if: runner.os != 'Windows'
+        with:
+          name: HeyMate-${{ runner.os }}-experimental
+          path: native.tar.gz
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - run: .\apps\windows\build.ps1
+      - run: .\apps\windows\smoke.ps1
+      - name: Windows desktop controls on an isolated fixture
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        run: |
+          .\apps\windows\test-controls.ps1
+          .\apps\windows\test-guided.ps1
+      - run: .\apps\windows\build.ps1 -Release
+      - run: .\apps\windows\test-package.ps1
+      - run: .\apps\windows\stage-release.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HeyMate-Windows-x64-unsigned
+          if-no-files-found: error
+          path: |
+            target/release/HeyMateSetup.exe
+            target/release/HeyMateSetup.exe.sha256
+  draft:
+    needs: [core, windows]
+    if: (github.event_name == 'workflow_dispatch' && inputs.draft && github.ref == 'refs/heads/main') || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: HeyMate-Windows-x64-unsigned
+          path: artifacts
+      - name: Create a draft for publisher review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version=$(tr -d '\r\n' < apps/windows/VERSION)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+          test -z "$(git ls-files -- .crail/config.json .crail/context.db .crail/user_config.json)" || {
+            echo 'Remove tracked local data from the release tree before tagging.'
+            exit 1
+          }
+          test "$(sha256sum artifacts/HeyMateSetup.exe | cut -d ' ' -f 1)" = "$(tr -d '\r\n' < artifacts/HeyMateSetup.exe.sha256 | tr A-F a-f)"
+          gh release create "v$version" --target "$GITHUB_SHA" --draft --prerelease \
+            --title "HeyMate $version · Windows x64 preview" --notes-file "docs/releases/$version.md" \
+            artifacts/HeyMateSetup.exe artifacts/HeyMateSetup.exe.sha256

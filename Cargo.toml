@@ -1,0 +1,5 @@
+[workspace]
+resolver = "2"
+members = ["crates/heymate-core"]
+# Keep the clipboard app's existing lockfile and build layout during migration.
+exclude = ["src-tauri"]

@@ -1,0 +1,99 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        Title="HeyMate" Width="412" Height="540" WindowStyle="None" ResizeMode="NoResize"
+        Topmost="True" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="Manual" FontFamily="Segoe UI" FontSize="14"
+        Foreground="#143831" UseLayoutRounding="True">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#E7EFEB"/>
+            <Setter Property="Foreground" Value="#143831"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".78"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".6"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Border Name="Panel" Background="#FAFCFA" CornerRadius="20" BorderThickness="1" BorderBrush="#BACFC7">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" CornerRadius="19,19,0,0" Background="#103E37" Padding="16,14">
+                    <DockPanel>
+                        <Button Name="Quit" DockPanel.Dock="Right" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets"
+                                Foreground="White" Background="Transparent" ToolTip="Hide in system tray" AutomationProperties.Name="Hide in system tray"/>
+                        <Button Name="Collapse" DockPanel.Dock="Right" Content="&#xE921;" FontFamily="Segoe MDL2 Assets"
+                                Foreground="White" Background="Transparent" ToolTip="Compact mode" AutomationProperties.Name="Compact mode"/>
+                        <Button Name="Options" DockPanel.Dock="Right" Content="&#xE712;" FontFamily="Segoe MDL2 Assets"
+                                Foreground="White" Background="Transparent" ToolTip="Menu" AutomationProperties.Name="Menu"/>
+                        <Button Name="Clear" DockPanel.Dock="Right" Content="New chat" Background="#24564D" Foreground="White"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Stroke="#A6F5D0" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M1,10 V16 M7,5 V21 M13,1 V25 M19,7 V19 M25,10 V16" VerticalAlignment="Center"/>
+                            <TextBlock Text="HeyMate" Foreground="White" FontSize="20" FontWeight="SemiBold" Margin="10,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <StackPanel DockPanel.Dock="Bottom" Margin="16,0,16,14">
+                    <Border Name="Approval" Visibility="Collapsed" Background="#E1F3E9" CornerRadius="12" Padding="12">
+                        <StackPanel>
+                            <TextBlock Text="Review desktop actions" FontWeight="SemiBold"/>
+                            <ScrollViewer MaxHeight="100" VerticalScrollBarVisibility="Auto">
+                                <TextBlock Name="PlanText" TextWrapping="Wrap" Margin="0,6"/>
+                            </ScrollViewer>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Name="Approve" Content="Run actions" Background="#14644F" Foreground="White"/>
+                                <Button Name="Reject" Content="Cancel" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Name="Status" Margin="0,10" TextWrapping="Wrap" Foreground="#42665C" FontSize="13"
+                               Text="Ready"/>
+                    <ComboBox Name="Alternatives" Visibility="Collapsed" Margin="0,0,0,8" Padding="6"
+                              AutomationProperties.Name="Other possible transcripts"
+                              ToolTip="Choose another transcript, then review and send"/>
+                    <DockPanel>
+                        <Button Name="Send" DockPanel.Dock="Right" Content="Send" Margin="8,0,0,0"
+                                Background="#14644F" Foreground="White"/>
+                        <TextBox Name="Input" Padding="8" MaxLength="4000" BorderBrush="#C8D6D0"
+                                 TextWrapping="Wrap" MaxHeight="96" VerticalScrollBarVisibility="Auto"
+                                 VerticalContentAlignment="Center" AutomationProperties.Name="Message"/>
+                    </DockPanel>
+                    <UniformGrid Columns="4" Margin="0,10,0,14">
+                        <Button Name="Talk" Content="Talk" Margin="0,0,4,0" Background="#BAEBD6"/>
+                        <Button Name="Stop" Content="Stop" Margin="4,0" ToolTip="Escape"/>
+                        <Button Name="ReadImage" Content="Image" Margin="4,0" ToolTip="Read text from an image file"/>
+                        <Button Name="Snip" Content="Clipboard" Margin="4,0,0,0" Padding="4,8" ToolTip="Read a copied screenshot with Windows OCR"/>
+                    </UniformGrid>
+                    <StackPanel Orientation="Horizontal">
+                        <CheckBox Name="Voice" Content="Speak replies" IsChecked="True"/>
+                        <CheckBox Name="Follow" Content="Hands-free" Margin="20,0,0,0"
+                                  ToolTip="After Talk, listen again after each spoken reply. Stop ends the session."/>
+                    </StackPanel>
+                </StackPanel>
+                <Grid Margin="16,12,16,0">
+                    <StackPanel Name="Welcome" VerticalAlignment="Center">
+                        <TextBlock Text="What are we working on?" FontWeight="SemiBold" FontSize="21"/>
+                        <TextBlock Text="Try “Summarize my screen”, “Open Notepad”, or “List my downloads”. Review the target before running desktop actions." TextWrapping="Wrap" Margin="0,10,0,14" Foreground="#49685F"/>
+                        <TextBlock Name="Shortcut" Text="Ctrl + Alt + Space   ·   Show or collapse" Foreground="#14644F"/>
+                    </StackPanel>
+                    <ScrollViewer Name="Scroll" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Name="Transcript"/>
+                    </ScrollViewer>
+                </Grid>
+            </DockPanel>
+        </Border>
+        <Button Name="Expand" Visibility="Collapsed" Background="#103E37" Foreground="White"
+                FontSize="16" FontWeight="SemiBold" Content="HeyMate   ↗" ToolTip="Open HeyMate"/>
+    </Grid>
+</Window>

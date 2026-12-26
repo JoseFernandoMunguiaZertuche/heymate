@@ -1,0 +1,4 @@
+*.sh text eol=lf
+/.crail/config.json export-ignore
+/.crail/context.db export-ignore
+/.crail/user_config.json export-ignore

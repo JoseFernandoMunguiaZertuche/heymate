@@ -1,0 +1,59 @@
+[package]
+name = "heymate"
+version = "0.1.0"
+description = "HeyMate desktop companion and clipboard"
+authors = ["you"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "heymate_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+heymate-core = { path = "../crates/heymate-core" }
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-screenshots = "2.1.0"
+tauri-plugin-clipboard-manager = "2"
+reqwest = { version = "0.11", features = ["json", "multipart"] }
+tokio = { version = "1.0", features = ["full"] }
+base64 = "0.22"
+uuid = { version = "1.0", features = ["v4"] }
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "sqlite", "chrono", "uuid"] }
+sqlite-vec = "0.1"
+async-channel = "2.1"
+async-trait = "0.1"
+mockall = "0.12"
+tempfile = "3.8"
+regex = "1.10"
+image = "0.24"
+thiserror = "1.0"
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+hostname = "0.3"
+futures = "0.3"
+
+[dev-dependencies]
+tokio-test = "0.4"
+rstest = "0.18"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-global-shortcut = "2"
+xcap = "0.1"
+chrono = { version = "0.4", features = ["serde"] }
+image = "0.24"
+enigo = { version = "0.2.0-rc2" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc = "0.2.7"
+core-graphics = "0.22"

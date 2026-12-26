@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="HeyMate" Language="1033" Version="$(var.Version)"
+           Manufacturer="HeyMate" UpgradeCode="3C5D95F9-30BE-48AC-A9E6-3D4A4383E07B">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
+             InstallPrivileges="limited" Platform="x64"/>
+    <MajorUpgrade AllowSameVersionUpgrades="yes" Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer version of HeyMate is already installed."/>
+    <MediaTemplate EmbedCab="yes" CompressionLevel="low"/>
+    <Property Id="ARPNOMODIFY" Value="1"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="Programs" Name="Programs">
+          <Directory Id="INSTALLDIR" Name="HeyMate">
+            <Component Id="Desktop" Guid="1CC72BAE-42E9-47B5-A0A8-F7228945C562" Win64="yes">
+              <RegistryValue Root="HKCU" Key="Software\HeyMate" Name="Version" Type="string"
+                             Value="[ProductVersion]" KeyPath="yes"/>
+              <File Id="App" Source="$(var.Output)\HeyMate.exe">
+                <Shortcut Id="Menu" Name="HeyMate" Directory="ProgramMenuFolder" WorkingDirectory="INSTALLDIR"/>
+              </File>
+              <File Id="Core" Source="$(var.Output)\heymate-core.exe"/>
+              <File Id="Audio" Source="$(var.Output)\NAudio.dll"/>
+              <File Id="Cpu" Source="$(var.Cpu)\mullama.exe"/>
+              <File Id="License" Name="Mullama-LICENSE.txt" Source="$(var.Cpu)\LICENSE"/>
+              <RemoveFolder Id="RemoveDesktopFolder" On="uninstall"/>
+              <RemoveFolder Id="RemoveEmptyPrograms" Directory="Programs" On="uninstall"/>
+            </Component>
+            <Directory Id="VoiceDir" Name="Voice">
+              <Component Id="Speech" Guid="82FD22FA-9C9D-4023-8EC9-CB674695325D" Win64="yes">
+                <RegistryValue Root="HKCU" Key="Software\HeyMate" Name="Speech" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
+                <RemoveFolder Id="RemoveVoice" On="uninstall"/>
+                <File Id="FastWhisper" Source="$(var.Output)\Voice\ggml-tiny.en-q5_1.bin"/>
+                <?foreach voicefile in whisper-cli.exe;whisper.dll;ggml.dll;ggml-base.dll;ggml-cpu-x64.dll;ggml-cpu-sse42.dll;ggml-cpu-sandybridge.dll;ggml-cpu-haswell.dll;ggml-cpu-skylakex.dll;ggml-cpu-alderlake.dll;ggml-cpu-cannonlake.dll;ggml-cpu-cascadelake.dll;ggml-cpu-icelake.dll;ggml-base.en-q5_1.bin;Whisper-LICENSE.txt;naudio-license.txt?>
+                  <File Source="$(var.Output)\Voice\$(var.voicefile)"/>
+                <?endforeach?>
+              </Component>
+            </Directory>
+            <Component Id="Acceleration" Guid="DB3B6090-B407-42B1-B224-6170E6CB9961" Win64="yes">
+              <RegistryValue Root="HKCU" Key="Software\HeyMate" Name="Vulkan" Value="1" Type="integer" KeyPath="yes"/>
+              <File Id="Vulkan" Name="mullama-vulkan.exe" Source="$(var.Gpu)\mullama.exe"/>
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder"/>
+    </Directory>
+    <Feature Id="Main" Title="HeyMate" Level="1">
+      <ComponentRef Id="Desktop"/>
+      <ComponentRef Id="Speech"/>
+    </Feature>
+    <Feature Id="GPU" Title="Vulkan acceleration" Level="1">
+      <ComponentRef Id="Acceleration"/>
+    </Feature>
+  </Product>
+</Wix>

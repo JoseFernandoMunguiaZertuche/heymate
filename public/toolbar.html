@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HeyMate Toolbar</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      background: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .toolbar-container {
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      padding: 0;
+      width: 500px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-sizing: border-box;
+      min-height: 60px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .suggestion-area {
+      background: rgba(240, 248, 255, 0.9);
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      padding: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .suggestion-item {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 8px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 14px;
+    }
+
+    .suggestion-item:hover {
+      background: #f0f8ff;
+    }
+
+    .suggestion-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .suggestion-meta {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .input-container {
+      display: flex;
+      gap: 0;
+      align-items: stretch;
+      height: 100%;
+    }
+
+    .voice-button {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 0 20px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+      height: 100%;
+      min-width: 60px;
+    }
+
+    .voice-button:hover {
+      background: #218838;
+    }
+
+    .voice-button.listening {
+      background: #dc3545;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
+
+    input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      padding: 0 20px;
+      outline: none;
+      color: #333;
+      background: rgba(0, 0, 0, 0.05);
+      height: 100%;
+    }
+
+    button {
+      background: #007AFF;
+      color: white;
+      border: none;
+      padding: 0 24px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+      height: 100%;
+    }
+
+    button:hover {
+      background: #0062CC;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.1);
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="toolbar-container">
+    <div class="input-container">
+      <input type="text" id="commandInput" placeholder="What would you like to do?" autofocus />
+      <button id="voiceButton" class="voice-button" title="Voice Input">🎤</button>
+      <button id="sendButton">Send</button>
+    </div>
+    <div id="suggestionArea" class="suggestion-area">
+      <div id="autoSuggestion" class="suggestion-item" style="display: none;">
+        <div class="suggestion-content"></div>
+        <div class="suggestion-meta">Auto-suggested based on recent context</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const input = document.getElementById("commandInput");
+      const sendButton = document.getElementById("sendButton");
+      const voiceButton = document.getElementById("voiceButton");
+      const overlay = document.querySelector(".overlay");
+      const suggestionArea = document.getElementById("suggestionArea");
+      const autoSuggestion = document.getElementById("autoSuggestion");
+
+      // Speech recognition setup
+      let recognition = null;
+      let isListening = false;
+
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+
+        recognition.onstart = () => {
+          isListening = true;
+          voiceButton.classList.add('listening');
+          voiceButton.textContent = '🔴';
+          input.placeholder = 'Listening...';
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          input.value = transcript;
+          console.log('Voice input:', transcript);
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          voiceButton.classList.remove('listening');
+          voiceButton.textContent = '🎤';
+          input.placeholder = 'What would you like to do?';
+        };
+
+        recognition.onerror = (event) => {
+          console.error('Speech recognition error:', event.error);
+          isListening = false;
+          voiceButton.classList.remove('listening');
+          voiceButton.textContent = '🎤';
+          input.placeholder = 'What would you like to do?';
+        };
+      }
+
+      // Text-to-speech setup
+      function speakResponse(text) {
+        if ('speechSynthesis' in window) {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.rate = 0.9;
+          utterance.pitch = 1;
+          utterance.volume = 0.8;
+          speechSynthesis.speak(utterance);
+        }
+      }
+
+      function waitForTauriReady(callback) {
+        if (window.__TAURI__ && window.__TAURI__.event && window.__TAURI__.window) {
+            callback(window.__TAURI__);
+            console.log("TAURI ready");
+        } else {
+          console.log("TAURI not ready");
+          setTimeout(() => waitForTauriReady(callback), 50);
+        }
+      }
+
+      waitForTauriReady((TAURI) => {
+        const { invoke } = TAURI;
+        const { getCurrent } = TAURI.window.Window;
+        console.log(TAURI.window);
+        const currentWindow = getCurrent();
+
+        // Prevent 'v' key from being entered when Option+V is pressed
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'v' && (e.metaKey || e.altKey)) {
+            e.preventDefault();
+            return false;
+          }
+        });
+
+        // Also prevent paste event
+        input.addEventListener('paste', (e) => {
+          if (e.metaKey || e.altKey) {
+            e.preventDefault();
+            return false;
+          }
+        });
+
+        async function sendCommand() {
+          const command = input.value.trim();
+          if (command) {
+            try {
+              // Show loading state
+              sendButton.textContent = "...";
+              sendButton.disabled = true;
+
+              // Call the AI-enhanced command handler
+              const response = await invoke("handle_command", { command });
+
+              // Speak the response if it's not empty
+              if (response && response.trim()) {
+                speakResponse(response);
+              }
+
+              console.log("AI Response:", response);
+
+              // Clear input and hide window
+              input.value = "";
+              currentWindow.hide();
+            } catch (error) {
+              console.error("Command error:", error);
+              speakResponse("Sorry, there was an error processing your request.");
+            } finally {
+              // Reset button state
+              sendButton.textContent = "Send";
+              sendButton.disabled = false;
+            }
+          }
+        }
+
+        // Voice button handler
+        if (voiceButton && recognition) {
+          voiceButton.addEventListener("click", () => {
+            if (isListening) {
+              recognition.stop();
+            } else {
+              recognition.start();
+            }
+          });
+        } else if (voiceButton) {
+          // Disable voice button if speech recognition is not available
+          voiceButton.disabled = true;
+          voiceButton.style.opacity = "0.5";
+          voiceButton.title = "Voice input not supported in this browser";
+        }
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            sendCommand();
+          } else if (e.key === "Escape") {
+            currentWindow.hide();
+          }
+        });
+
+        sendButton.addEventListener("click", sendCommand);
+        overlay.addEventListener("click", () => currentWindow.hide());
+
+        // Focus when window is shown and load suggestions
+        TAURI.event.listen("tauri://show", () => {
+          input.focus();
+          loadPasteSuggestion();
+        });
+
+        // Load paste suggestion function
+        async function loadPasteSuggestion() {
+          try {
+            const suggestion = await invoke("get_paste_suggestion");
+            if (suggestion && suggestion.trim()) {
+              showSuggestion(suggestion);
+            }
+          } catch (error) {
+            console.log("No paste suggestion available:", error);
+          }
+        }
+
+        // Show suggestion in the UI
+        function showSuggestion(suggestion) {
+          const contentDiv = autoSuggestion.querySelector('.suggestion-content');
+          contentDiv.textContent = suggestion.length > 100 ?
+            suggestion.substring(0, 100) + '...' : suggestion;
+
+          autoSuggestion.style.display = 'block';
+          autoSuggestion.onclick = () => {
+            // Use the suggestion as the paste content
+            pasteSuggestion(suggestion);
+          };
+
+          suggestionArea.style.display = 'block';
+        }
+
+        // Paste the suggestion
+        async function pasteSuggestion(content) {
+          try {
+            // Write to clipboard and paste
+            await invoke("paste_suggested_content", { content });
+            currentWindow.hide();
+          } catch (error) {
+            console.error("Failed to paste suggestion:", error);
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

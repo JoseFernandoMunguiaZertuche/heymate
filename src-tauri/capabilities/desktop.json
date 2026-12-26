@@ -1,0 +1,22 @@
+{
+  "identifier": "desktop-capability",
+  "platforms": [
+    "macOS",
+    "windows",
+    "linux"
+  ],
+  "windows": [
+    "main",
+    "toolbar"
+  ],
+  "permissions": [
+    "global-shortcut:default",
+    "global-shortcut:default",
+    "global-shortcut:default",
+    "screenshots:default",
+    "core:default",
+    "opener:default",
+    "core:window:allow-hide",
+    "clipboard-manager:default"
+  ]
+}
